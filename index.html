@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curhat Ajaib</title>
+<style>
+  body {
+    background: #0d0814;
+    color: white;
+    font-family: "Poppins", sans-serif;
+    padding: 25px;
+    text-align: center;
+  }
+  h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .ball {
+    width: 160px;
+    height: 160px;
+    margin: auto;
+    border-radius: 50%;
+    background: url("bola.png") center/cover;
+    animation: glow 3s infinite;
+  }
+  @keyframes glow {
+    0%,100% { filter: drop-shadow(0 0 10px #b300ff); }
+    50% { filter: drop-shadow(0 0 22px #e600ff); }
+  }
+  textarea {
+    width: 90%;
+    height: 130px;
+    background: #1a1325;
+    border: 1px solid #3d2a5c;
+    border-radius: 12px;
+    padding: 12px;
+    color: white;
+    margin-top: 20px;
+    resize: none;
+    outline: none;
+  }
+  button {
+    margin-top: 12px;
+    padding: 12px 25px;
+    background: #b06bff;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #d29aff;
+  }
+  #output {
+    margin-top: 25px;
+    background: #1a1325;
+    padding: 18px;
+    border-radius: 12px;
+    min-height: 60px;
+    display: none;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<h1>🔮 Curhat Ajaib</h1>
+<div class="ball"></div>
+
+<textarea id="curhat" placeholder="Tulis curhatan kamu di sini..."></textarea><br>
+<button onclick="kirim()">Tanya AI</button>
+
+<div id="output"></div>
+
+<script>
+async function kirim() {
+    const input = document.getElementById("curhat").value.trim();
+    const out = document.getElementById("output");
+
+    if (!input) {
+        alert("Isi dulu curhatnya ya Ton.");
+        return;
+    }
+
+    out.style.display = "block";
+    out.innerHTML = "⏳ Bola ajaib lagi mikir...";
+
+    try {
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer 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"   // 👉 tempel API key lu di sini
+            },
+            body: JSON.stringify({
+                model: "gpt-4o-mini",
+                messages: [
+                    {
+                        role: "system",
+                        content: "Balas curhatan dengan gaya cewek dewasa lembut, penuh empati, hangat, dan menenangkan."
+                    },
+                    { 
+                        role: "user",
+                        content: input 
+                    }
+                ],
+                max_tokens: 200,
+                temperature: 0.9
+            })
+        });
+
+        const json = await res.json();
+        out.innerHTML = json.choices[0].message.content
+            .replace(/\n/g, "<br>");
+    } 
+    catch (err) {
+        out.innerHTML = "⚠️ Error: " + err;
+    }
+}
+</script>
+
+</body>
+</html>
